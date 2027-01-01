@@ -1,0 +1,39 @@
+name: Prueba BlackBox
+on:
+  workflow_dispatch:
+  push:
+    branches: [prueba-blackbox]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      # BlackBox (Apache-2.0), sin cambios, en una versión fija
+      - uses: actions/checkout@v4
+        with:
+          repository: ZiTanIOI/BlackBox
+          ref: c994edf21fdecbf22196f9e2b0d447af97140f2e
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 11
+      - name: Componentes de Android
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK" --licenses >/dev/null || true
+          "$SDK" "platforms;android-28" "platforms;android-29" "platforms;android-30" "build-tools;28.0.2" "build-tools;29.0.2" "ndk;21.0.6113669" "cmake;3.10.2.4988404"
+      - name: Compilar
+        env:
+          JAVA_TOOL_OPTIONS: ""
+        run: |
+          sed -i '/^org.gradle.java.home/d' gradle.properties
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleBlackBox64Debug :app:assembleBlackBox32Debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlackBox-prueba
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
