@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
-      # BlackBox (Apache-2.0), sin cambios, en una versión fija
+      # BlackBox (Apache-2.0), en una versión fija
       - uses: actions/checkout@v4
         with:
           repository: ZiTanIOI/BlackBox
@@ -31,6 +31,8 @@ jobs:
         run: |
           sed -i '/^org.gradle.java.home/d' gradle.properties
           chmod +x gradlew
+          # Arreglo: a este archivo le falta declarar std
+          sed -i '/#include "macros.h"/a #include <cstddef>' Bcore/pine-core/src/main/cpp/utils/scoped_local_ref.h
           ./gradlew --no-daemon :app:assembleBlackBox64Debug :app:assembleBlackBox32Debug
       - uses: actions/upload-artifact@v4
         with:
