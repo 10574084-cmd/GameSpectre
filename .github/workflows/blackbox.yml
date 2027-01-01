@@ -31,6 +31,8 @@ jobs:
         run: |
           sed -i '/^org.gradle.java.home/d' gradle.properties
           chmod +x gradlew
+          printf "sdk.dir=%s\nndk.dir=%s\n" "$ANDROID_HOME" "$ANDROID_HOME/ndk/21.0.6113669" > local.properties
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/21.0.6113669" ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/21.0.6113669"
           # Arreglo: a este archivo le falta declarar std
           sed -i '/#include "macros.h"/a #include <cstddef>' Bcore/pine-core/src/main/cpp/utils/scoped_local_ref.h
           ./gradlew --no-daemon :app:assembleBlackBox64Debug :app:assembleBlackBox32Debug
